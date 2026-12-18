@@ -1,0 +1,15 @@
+[project]
+name = "mi-notebook"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "boto3>=1.45.2",
+    "fastapi>=0.168.1",
+    "google-genai>=3.11.1",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "pypdfium2>=5.15.2",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.58.0",
+]

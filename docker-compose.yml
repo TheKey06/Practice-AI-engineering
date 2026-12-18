@@ -1,0 +1,39 @@
+# Servicios que necesita el proyecto. Se encienden con: docker compose up -d
+# Los valores ${...} se leen del archivo .env
+
+services:
+  # Base de datos: guarda cuadernos, fuentes y, más adelante, los vectores.
+  db:
+    image: pgvector/pgvector:1.0.0-pg18 # PostgreSQL 18 con la extensión pgvector
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # "computadora:contenedor". 127.0.0.1 = solo accesible desde este equipo.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - datos_db:/var/lib/postgresql
+      # Los .sql de esta carpeta se ejecutan SOLO la primera vez (volumen vacío).
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
+  # Servidor de archivos: guarda los PDF, imágenes y páginas originales.
+  archivos:
+    image: chrislusf/seaweedfs:4.56
+    command: mini -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - datos_archivos:/data
+
+# Discos administrados por Docker: sobreviven aunque se borren los contenedores.
+volumes:
+  datos_db:
+  datos_archivos:
